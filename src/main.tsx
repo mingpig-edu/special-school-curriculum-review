@@ -1,6 +1,7 @@
 import { allKeys, scopeNotes } from "./scope";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
+import mitLicense from "../LICENSE?raw";
 import {
   LayoutDashboard,
   FolderOpen,
@@ -42,6 +43,7 @@ import {
   restore,
   caseById,
 } from "./store";
+const copyright = mitLicense.match(/^Copyright \(c\) (.+)$/m)?.[1];
 const nav = ["工作總覽", "審核記錄", "科組資料庫", "審核統計", "系統設定"];
 const icons = [LayoutDashboard, FolderOpen, LibraryBig, ChartColumn, Settings];
 const cards = [ClipboardList, ScanText, Clock3, CircleCheck];
@@ -392,7 +394,11 @@ function SettingsPage({ home, refresh }: any) {
   return (
     <>
       <h1>設定及備份</h1>
-      <p>特校課審通 · 教師自檢版 1.4.2　｜　此瀏覽器設定檔專用</p>
+      <p>特校課審通 · 教師自檢版 1.4.3　｜　此瀏覽器設定檔專用</p>
+      <details className="licenseNotice">
+        <summary>© {copyright} · MIT 授權（查看全文）</summary>
+        <pre>{mitLicense}</pre>
+      </details>
       <ReviewPreferences config={home.config} refresh={refresh} busy={busy} />
       <div className="panel settings">
         <h2>
