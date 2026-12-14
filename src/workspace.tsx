@@ -299,7 +299,8 @@ export function Workspace({
     return true;
   }
   useEffect(() => {
-    if (!globalThis.chrome?.runtime?.id) return;
+    if (import.meta.env.MODE === "portable" || !globalThis.chrome?.runtime?.id)
+      return;
     let live = true;
     const listener = (message, sender, respond) => {
       if (message.kind !== "reply" || sender.id !== chrome.runtime.id) return;
@@ -793,7 +794,12 @@ export function Workspace({
                 {missing(n) && (
                   <div className="warn">
                     {n.box
-                      ? "按「修改」選擇 Word 批註段落，或按「定位」重選原文。"
+                      ? import.meta.env.MODE === "portable" &&
+                        c.files.some(
+                          (file) => file.id === n.file && file.paired,
+                        )
+                        ? "PDF 已標記，Word 批註仍待定位。按「修改」選擇對應的 Word 段落。"
+                        : "按「修改」選擇 Word 批註段落，或按「定位」重選原文。"
                       : "按「定位」後點選原文或框選範圍，再確認批註位置。"}
                   </div>
                 )}

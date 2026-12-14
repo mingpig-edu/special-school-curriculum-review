@@ -402,7 +402,8 @@ export async function clearData() {
   for (const name of stores) tx.objectStore(name).clear();
   await tx.done;
   clearPreferences();
-  if (globalThis.chrome?.storage) await chrome.storage.session.clear();
+  if (import.meta.env.MODE !== "portable" && globalThis.chrome?.runtime?.id)
+    await chrome.storage.session.clear();
 }
 export async function backup() {
   const db = await open,
@@ -474,6 +475,11 @@ export async function restore(file: File) {
     pair[1] = await z.file("out/" + pair[0]).async("blob");
   const tx = db.transaction(stores, "readwrite");
   try {
+    check(
+      !(await tx.objectStore("cases").count()) &&
+        !(await tx.objectStore("refs").count()),
+      "還原只限空白工作區。",
+    );
     for (const name of stores)
       for (const [key, value] of parts[name])
         tx.objectStore(name).add(value, key);
@@ -482,6 +488,7 @@ export async function restore(file: File) {
     try {
       tx.abort();
     } catch {}
+    await tx.done.catch(() => {});
     throw Error("備份無效或空間不足，沒有覆寫原有記錄。");
   }
   if (restoredPreferences) savePreferences(restoredPreferences);

@@ -19,3 +19,7 @@ __pycache__/
 playwright-report/
 test-results/
 .DS_Store
+
+local-dist/
+portable-build/
+.local-evidence/

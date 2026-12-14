@@ -359,6 +359,7 @@ function Stats({ cases }: any) {
     </>
   );
 }
+const portable = import.meta.env.MODE === "portable";
 function SettingsPage({ home, refresh }: any) {
   const [msg, tip] = useState(""),
     [busy, wait] = useState(false),
@@ -392,26 +393,45 @@ function SettingsPage({ home, refresh }: any) {
   return (
     <>
       <h1>設定及備份</h1>
-      <p>特校課審通 · 教師自檢版 1.4.2　｜　此瀏覽器設定檔專用</p>
+      <p>
+        {portable
+          ? "特校課審通 Local v0.1　｜　此瀏覽器設定檔專用"
+          : "特校課審通 · 教師自檢版 1.4.2　｜　此瀏覽器設定檔專用"}
+      </p>
       <ReviewPreferences config={home.config} refresh={refresh} busy={busy} />
       <div className="panel settings">
         <h2>
           <Cloud />
-          Gemini 網頁 · 輔助模式
+          Gemini 網頁 · {portable ? "手動送審" : "輔助模式"}
         </h2>
-        <p>
-          在工作台開啟
-          Gemini，確認使用獲准的帳戶，按擴充功能圖示啟動側欄。確認填入後，由你核對附件並送出。選取完整回覆，按右鍵「交回特校課審通」。若學校或平台不允許直接填入，可用複製及貼上。毋須
-          API 金鑰。
-        </p>
+        {portable ? (
+          <p>
+            在本機核對並複製所選指令。由你到 Gemini
+            網頁貼上指令、按需附上頁圖、送出及複製完整回覆，再貼回工作台。
+          </p>
+        ) : (
+          <p>
+            在工作台開啟
+            Gemini，確認使用獲准的帳戶，按擴充功能圖示啟動側欄。確認填入後，由你核對附件並送出。選取完整回覆，按右鍵「交回特校課審通」。若學校或平台不允許直接填入，可用複製及貼上。毋須
+            API 金鑰。
+          </p>
+        )}
         <h2>
           <HardDrive />
           資料儲存 <small>{size}</small>
         </h2>
-        <p>
-          原檔、預覽、回覆草稿及正式版本只保存在這個瀏覽器。移除擴充功能或清除設定檔可能會失去記錄。請先備份，並妥善保護包含教材的未加密
-          ZIP 檔。只還原自己製作的備份，還原前工作區須為空白。
-        </p>
+        {portable ? (
+          <p>
+            資料存於這個瀏覽器的本機工作區。清除 127.0.0.1:18742
+            的網站資料、換瀏覽器或換電腦前，請下載完整備份。備份 ZIP
+            未加密，請妥善保管。在空白工作區還原。
+          </p>
+        ) : (
+          <p>
+            原檔、預覽、回覆草稿及正式版本只保存在這個瀏覽器。移除擴充功能或清除設定檔可能會失去記錄。請先備份，並妥善保護包含教材的未加密
+            ZIP 檔。只還原自己製作的備份，還原前工作區須為空白。
+          </p>
+        )}
         <div className="row flex">
           <button
             disabled={busy}
@@ -566,7 +586,8 @@ function App() {
         <div className="brand">
           <img src="/logo.svg" />
           <div>
-            特校課審通<small>Gemini 教師自檢版</small>
+            特校課審通
+            <small>{portable ? "Local v0.1" : "Gemini 教師自檢版"}</small>
           </div>
         </div>
         <nav>{[0, 1, 2, 3].map(button)}</nav>
@@ -669,11 +690,18 @@ function App() {
               順序（包括封面），下載為 Word。PDF 審核則下載 PDF。
             </p>
             <h3>3　覆核建議</h3>
-            <p>
-              按「Gemini 自檢」，預設審查全部頁面。可逐份輸入頁碼，例如 2-5,
-              8，或展開勾選。留空可略過文件。選取參考頁並預覽內容。開啟 Gemini
-              後按特校課審通的擴充功能圖示，確認填入、親自送出，選取回覆按右鍵交回。也可手動貼上。示範教材可直接載入示範回覆。核對後合併各批結果，再逐項保留、修改或刪除。
-            </p>
+            {portable ? (
+              <p>
+                按「Gemini 自檢」，選取受審頁和參考頁，預覽及複製指令。在 Gemini
+                手動貼上指令、按需附加頁圖，由你確認並送出。把完整回覆貼回工作台。示範教材可離線載入示範回覆。
+              </p>
+            ) : (
+              <p>
+                按「Gemini 自檢」，預設審查全部頁面。可逐份輸入頁碼，例如 2-5,
+                8，或展開勾選。留空可略過文件。選取參考頁並預覽內容。開啟 Gemini
+                後按特校課審通的擴充功能圖示，確認填入、親自送出，選取回覆按右鍵交回。也可手動貼上。示範教材可直接載入示範回覆。核對後合併各批結果，再逐項保留、修改或刪除。
+              </p>
+            )}
             <h3>4　確認定稿</h3>
             <p>
               已開始的工作可在「Gemini
@@ -687,5 +715,9 @@ function App() {
   );
 }
 createRoot(document.getElementById("root")).render(
-  new URLSearchParams(location.search).has("panel") ? <SidePanel /> : <App />,
+  !portable && new URLSearchParams(location.search).has("panel") ? (
+    <SidePanel />
+  ) : (
+    <App />
+  ),
 );

@@ -39,6 +39,10 @@ npm run build
 
 公開示範的生成程式在 `tests/samples.py`。用 Python 安裝 `python-docx>=1.2` 和 `pymupdf` 後，執行 `python tests/samples.py` 可重新生成。開發測試可使用 `node tests/paired.mjs`，或安裝 Python Playwright 後將 `BROWSER` 指向 Chromium 相容瀏覽器，執行 `python tests/check.py`。
 
+## Windows 本機便攜測試版
+
+本機便攜測試版的工作台、啟動器及重現步驟見 [Local v0.1 研發說明](local/README.md)。
+
 ## 回報問題和授權
 
 在 GitHub Issues 說明擴充功能版本、瀏覽器版本和重現步驟。請用內置的「光與影」示範重現問題，或貼已移除個人資料的截圖。校內教材、工作備份及完整 Gemini 對話請保留在校方允許的渠道。

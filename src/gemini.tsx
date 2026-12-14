@@ -28,7 +28,8 @@ import {
   refId,
   lineId,
 } from "./protocol";
-const ext = !!globalThis.chrome?.runtime?.id;
+const portable = import.meta.env.MODE === "portable";
+const ext = !portable && !!globalThis.chrome?.runtime?.id;
 const home = "https://gemini.google.com/app";
 export function Photo({ data, alt }: any) {
   const [url, set] = useState("");
@@ -56,6 +57,11 @@ function Packet({ pack }: any) {
       )}
       {pack.images.length > 0 && (
         <>
+          {portable && (
+            <div className="warn">
+              圖片已備妥，未附加。請下載並在 Gemini 親手附加。
+            </div>
+          )}
           <p>
             按縮圖下載對應頁面，送出前在 Gemini 選擇全部 {pack.images.length}{" "}
             個附件。圖片包含頁面上的所有可見資料。
@@ -575,7 +581,7 @@ export function ReviewModal({ c, change, close, start = 0, reply }: any) {
   }
   async function connect() {
     if (!ext) {
-      window.open(home, "_blank", "noopener");
+      window.open(home, "_blank", "noopener,noreferrer");
       return;
     }
     const live = await caseById(c.id);
@@ -674,11 +680,18 @@ export function ReviewModal({ c, change, close, start = 0, reply }: any) {
               <>
                 <h3>1　預覽送審內容</h3>
                 <Packet pack={pack} />
-                <p>
-                  先核對內容，再開啟 Gemini
-                  新對話。確認學校帳戶後，請按瀏覽器工具列的特校課審通圖示開啟側欄。附件及送出由你在
-                  Gemini 確認。
-                </p>
+                {portable ? (
+                  <p>
+                    核對選定文字後，複製指令並開啟
+                    Gemini。請自行貼上指令、按需附加已下載的頁圖，再由你確認送出。
+                  </p>
+                ) : (
+                  <p>
+                    先核對內容，再開啟 Gemini
+                    新對話。確認學校帳戶後，請按瀏覽器工具列的特校課審通圖示開啟側欄。附件及送出由你在
+                    Gemini 確認。
+                  </p>
+                )}
                 <div className="row flex">
                   <button
                     className="primary"

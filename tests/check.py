@@ -4,6 +4,7 @@ import json
 import os
 import tempfile
 from pathlib import Path
+from urllib.parse import urlsplit
 from subprocess import run
 from sys import executable
 
@@ -11,12 +12,13 @@ import pymupdf as fitz
 from docx import Document
 from playwright.sync_api import sync_playwright
 
-loc = Path("extension").resolve()
+loc = Path(os.getenv("SSCR_EXTENSION_DIR", "extension")).resolve()
+local_url = os.getenv("SSCR_LOCAL_URL")
 rootp = Path.cwd()
 exe = os.getenv("BROWSER", "/usr/bin/chromium")
 name = "edge" if "edge" in exe else "chrome"
-dest = Path("/tmp/qa-" + name)
-dest.mkdir(exist_ok=True)
+dest = Path(os.getenv("SSCR_EVIDENCE_DEST", "/tmp/qa-" + name))
+dest.mkdir(parents=True, exist_ok=True)
 with (
     sync_playwright() as pw,
     tempfile.TemporaryDirectory() as profile,
@@ -29,14 +31,18 @@ with (
     )
     table_docx = Path(fixtures) / "table.docx"
     scan_pdf = Path(fixtures) / "scan.pdf"
+    flags = (
+        ["--disable-extensions", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1"]
+        if local_url
+        else [f"--disable-extensions-except={loc}", f"--load-extension={loc}"]
+    )
     ctx = pw.chromium.launch_persistent_context(
         profile,
         executable_path=exe,
         headless=True,
         viewport={"width": 1380, "height": 960},
         args=[
-            f"--disable-extensions-except={loc}",
-            f"--load-extension={loc}",
+            *flags,
             "--no-sandbox",
             "--no-first-run",
             "--disable-background-networking",
@@ -47,13 +53,27 @@ with (
     )
     ctx.set_default_timeout(6000)
     try:
-        sw = (
-            ctx.service_workers[0]
-            if ctx.service_workers
-            else ctx.wait_for_event("serviceworker", timeout=9000)
-        )
-        print(sw.url, ctx.browser.version, flush=True)
-        root = sw.url.rsplit("/", 1)[0] + "/index.html"
+        if local_url:
+            root = local_url
+            outbound = []
+
+            def local_requests(route):
+                if urlsplit(route.request.url).netloc == urlsplit(root).netloc:
+                    route.continue_()
+                else:
+                    outbound.append(route.request.url)
+                    route.abort()
+
+            ctx.route("http*", local_requests)
+            ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=root)
+        else:
+            sw = (
+                ctx.service_workers[0]
+                if ctx.service_workers
+                else ctx.wait_for_event("serviceworker", timeout=9000)
+            )
+            root = sw.url.rsplit("/", 1)[0] + "/index.html"
+        print(root, ctx.browser.version, flush=True)
         page = ctx.new_page()
         page.on(
             "dialog",
@@ -95,6 +115,11 @@ with (
         page.goto(root)
         page.wait_for_selector(".hero")
         author = "示範審閱者 & Reviewer"
+        original_inputs = {
+            p: p.read_bytes()
+            for p in (table_docx, scan_pdf, *Path("public/demo").glob("*"))
+            if p.is_file()
+        }
         click("系統設定")
         namefield = page.get_by_label("附註者名稱")
         assert namefield.input_value() == "教師自檢"
@@ -156,6 +181,13 @@ with (
         print(page.locator(".pagearea").inner_text()[:300], flush=True)
         click("Gemini 自檢")
         click("建立 1 批並預覽")
+        if local_url:
+            assert page.get_by_text("瀏覽器工具列", exact=False).count() == 0
+            payload = page.locator(".payload pre").text_content()
+            click("複製整批指令")
+            assert payload == page.evaluate("navigator.clipboard.readText()")
+            assert "光" in payload and "A-P01" in payload and "B-P01" in payload
+            print("COMPLETE PROMPT CLIPBOARD PASS", flush=True)
         click("載入示範回覆")
         click("核對並預覽")
         page.wait_for_selector(".previews")
@@ -224,6 +256,12 @@ with (
             page.get_by_text(contains, exact=False).first.wait_for()
 
         testbad({**valid, "job": "bogus"}, "工作代號或批次不符")
+        testbad({**valid, "batch": "99"}, "工作代號或批次不符")
+        testbad({**valid, "checked": ["A-P99"]}, "回覆含本批以外的頁面")
+        testbad(
+            {**valid, "notes": [dict(valid["notes"][0], target="A-P99-L01")]},
+            "回覆目標不屬本批受審文件",
+        )
         testbad({**valid, "checked": []}, "尚欠")
         testbad(
             {
@@ -284,6 +322,11 @@ with (
         page.locator(".modal .choosePages").last.locator("input").first.check()
         page.locator(".modal footer .primary").click()
         page.locator(".payload").wait_for()
+        if local_url:
+            wait("圖片已備妥，未附加。請下載並在 Gemini 親手附加。")
+            png = download(page.locator(".pics button").first, "review-page.png")
+            assert png.read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
+            print("REVIEW PAGE PNG PASS", flush=True)
         pic("batch")
         page.locator(".human summary").click()
         page.locator(".human textarea").fill("完整人手覆核習作")
@@ -340,10 +383,21 @@ with (
             print(a.info["content"], a.rect * p.rotation_matrix)
             assert "旋轉頁框選" in a.info["content"]
         print("ADVANCED PASS", flush=True)
+        click("關閉")
+        click("返回")
+        click("系統設定")
+        download(btn("下載完整備份"), "full-data.zip")
+        assert all(p.read_bytes() == original for p, original in original_inputs.items())
         page.goto(root + "?panel=1")
-        page.set_viewport_size({"width": 375, "height": 750})
-        wait("先選擇審核工作")
-        pic("side")
+        if local_url:
+            page.wait_for_selector(".hero")
+            assert not ctx.service_workers
+            assert not outbound, outbound
+            print("NORMAL BROWSER, OFFLINE, NO EXTENSION OR EXTERNAL REQUEST PASS", flush=True)
+        else:
+            page.set_viewport_size({"width": 375, "height": 750})
+            wait("先選擇審核工作")
+            pic("side")
         print("BASIC PASS", flush=True)
     except Exception as e:
         if "page" in globals():
