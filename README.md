@@ -6,8 +6,10 @@
 
 | 版本 | 適合誰使用 | 下載 |
 | --- | --- | --- |
-| **Chrome／Edge 擴充功能版 v1.4.2**（正式版） | 可在瀏覽器載入擴充功能，並希望使用 Gemini 側欄和右鍵交回回覆的教師 | [擴充功能發布頁](https://github.com/mingpig-edu/special-school-curriculum-review/releases/tag/v1.4.2) · [擴充功能 ZIP](https://github.com/mingpig-edu/special-school-curriculum-review/releases/download/v1.4.2/special-school-curriculum-review-v1.4.2-extension.zip) |
-| **Windows x64 便攜版 Local v0.1**（預發行） | 使用 Windows 10／11 x64，想解壓後直接開啟，並可在 Gemini 網頁手動複製貼上的教師 | [Windows 版發布頁](https://github.com/mingpig-edu/special-school-curriculum-review/releases/tag/local-v0.1) · [Windows 便攜 ZIP](https://github.com/mingpig-edu/special-school-curriculum-review/releases/download/local-v0.1/special-school-curriculum-review-local-v0.1-windows-x64.zip) |
+| **Chrome／Edge 擴充功能版 v1.4.3**（正式版） | 可在瀏覽器載入擴充功能，並希望使用 Gemini 側欄和右鍵交回回覆的教師 | [擴充功能發布頁](https://github.com/mingpig-edu/special-school-curriculum-review/releases/tag/v1.4.3) · [擴充功能 ZIP](https://github.com/mingpig-edu/special-school-curriculum-review/releases/download/v1.4.3/special-school-curriculum-review-v1.4.3-extension.zip) |
+| **Windows x64 便攜版 Local v0.1.1**（預發行） | 使用 Windows 10／11 x64，想解壓後直接開啟，並可在 Gemini 網頁手動複製貼上的教師 | [Windows 版發布頁](https://github.com/mingpig-edu/special-school-curriculum-review/releases/tag/local-v0.1.1) · [Windows 便攜 ZIP](https://github.com/mingpig-edu/special-school-curriculum-review/releases/download/local-v0.1.1/special-school-curriculum-review-local-v0.1.1-windows-x64.zip) |
+
+兩個版本均由 MingPig 以 [MIT 授權](LICENSE) 提供。可在「系統設定」離線查看完整授權。
 
 ### Chrome／Edge 擴充功能版
 
