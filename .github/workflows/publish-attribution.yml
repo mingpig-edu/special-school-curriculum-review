@@ -1,0 +1,50 @@
+name: Publish the two attribution updates
+on:
+  push:
+    branches: [release-staging-attribution-2026]
+    paths: [".release-staging/ready", ".github/workflows/publish-attribution.yml"]
+permissions:
+  contents: write
+jobs:
+  release:
+    if: github.repository == 'mingpig-edu/special-school-curriculum-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EXTENSION_COMMIT: e10248c22e9e0f51aa09eae5c71106dbe4c10897685c3746acb809d9fbce98f4
+      PORTABLE_COMMIT: a0d48572082a7f3c0d669123440c7035667646f6c27ccd5109c0856eb9a62954
+    steps:
+      - name: Verify and publish both archives
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          test "$(gh api "repos/$repo/git/ref/heads/feature/extension-attribution" --jq .object.sha)" = "$EXTENSION_COMMIT"
+          test "$(gh api "repos/$repo/git/ref/heads/feature/local-portable" --jq .object.sha)" = "$PORTABLE_COMMIT"
+          download() {
+            curl --fail --silent --show-error --location --retry 2 "https://raw.githubusercontent.com/$repo/$GITHUB_SHA/.release-staging/$1" --output "$2"
+          }
+          make_archive() {
+            local type="$1" parts="$2" archive="$3" checksum="$4"
+            mkdir "$type"
+            for ((part=0; part<parts; part++)); do
+              download "$type.part-$part" "$type/part-$part"
+            done
+            cat "$type"/part-* > "$type/$archive"
+            printf '%s  %s\n' "$checksum" "$archive" > "$type/SHA256SUMS.txt"
+            (cd "$type" && sha256sum -c SHA256SUMS.txt)
+            download "$type-notes.md" "$type/notes.md"
+          }
+          extension="special-school-curriculum-review-v1.4.3-extension.zip"
+          windows="special-school-curriculum-review-local-v0.1.1-windows-x64.zip"
+          make_archive extension 4 "$extension" "7bd0b09ca86da91f02eae79f86778772f8cb42782044560e070d87da1aeb8736"
+          make_archive windows 5 "$windows" "77fdf0e3759fa934ddd6c57eb3b39840b60fff296a93b49323972605a422b54a"
+          gh release create 'v1.4.3' "extension/$extension" extension/SHA256SUMS.txt \
+            --repo "$repo" --target "$EXTENSION_COMMIT" --latest=true \
+            --title '特校課審通 v1.4.3｜Chrome／Edge 擴充功能版' --notes-file extension/notes.md
+          gh release create 'local-v0.1.1' "windows/$windows" windows/SHA256SUMS.txt \
+            --repo "$repo" --target "$PORTABLE_COMMIT" --prerelease --latest=false \
+            --title '特校課審通 Local v0.1.1｜Windows x64 便攜版' --notes-file windows/notes.md
+          test "$(gh api "repos/$repo/git/ref/tags/v1.4.3" --jq .object.sha)" = "$EXTENSION_COMMIT"
+          test "$(gh api "repos/$repo/git/ref/tags/local-v0.1.1" --jq .object.sha)" = "$PORTABLE_COMMIT"
