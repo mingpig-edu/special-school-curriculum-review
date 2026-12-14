@@ -1,0 +1,68 @@
+name: Withdraw superseded downloads
+on:
+  push:
+    branches: [retire-legacy-downloads-2026]
+    paths: [".github/workflows/withdraw-superseded.yml"]
+permissions:
+  contents: write
+jobs:
+  retire:
+    if: github.repository == 'mingpig-edu/special-school-curriculum-review'
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Withdraw the two retired public downloads
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="$GITHUB_REPOSITORY"
+          api() { gh api "repos/$repo/$1" "${@:2}"; }
+          ref_sha() { api "git/ref/$1" --jq .object.sha; }
+          sha256_text() { printf '%s' "$1" | sha256sum | cut -d ' ' -f 1; }
+          test "$(api releases/latest --jq .tag_name)" = v1.4.3
+          test "$(api releases/tags/local-v0.1.1 --jq '.prerelease and (.draft | not)')" = true
+          test "$(api releases/481429307 --jq .tag_name)" = v1.4.2
+          test "$(api releases/481683083 --jq .tag_name)" = local-v0.1
+          test "$(ref_sha tags/v1.4.2)" = 9bed14f821e1e8be874727d21be1a912f390f61cd7bc8e49a4efdc5fa320a361
+          test "$(ref_sha tags/local-v0.1)" = 22fbe7952a45ba40a8cc296757a84a2082f7d60d5026575418b127e8c49d7bc9
+          old_extension_stage="$(ref_sha heads/release-staging-v1.4.2)"
+          old_windows_stage="$(ref_sha heads/release-staging-local-v0.1)"
+          test "$(sha256_text "$old_extension_stage")" = 0279305cd65ed8c9137abd08e198e56726d72d9d14677e4b002527582cc89124
+          test "$(sha256_text "$old_windows_stage")" = aaf94e3f03b86c4417e7f4caca6ea0bf64a02a5efa98779151124eb19431a854
+
+          for id in 481429307 481683083; do
+            test "$(api "releases/$id" --method PATCH --field draft=true --jq .draft)" = true
+            echo "Retired release $id is a draft"
+          done
+          for ref in tags/v1.4.2 tags/local-v0.1 heads/release-staging-v1.4.2 heads/release-staging-local-v0.1; do
+            api "git/refs/$ref" --method DELETE --silent
+            echo "Removed public ref $ref"
+          done
+
+          anon_status() {
+            curl --silent --show-error --location --max-time 22 --header 'Range: bytes=0-0' --output /dev/null --write-out '%{http_code}' "$1"
+          }
+          unavailable() {
+            local status
+            status="$(anon_status "$2")"
+            echo "$1: HTTP $status"
+            case "$status" in 404|410) ;; *) return 1 ;; esac
+          }
+          public="https://github.com/$repo"
+          api_public="https://api.github.com/repos/$repo"
+          raw="https://raw.githubusercontent.com/$repo"
+          unavailable 'Old Chrome/Edge ZIP' "$public/releases/download/v1.4.2/special-school-curriculum-review-v1.4.2-extension.zip"
+          unavailable 'Old source ZIP asset' "$public/releases/download/v1.4.2/special-school-curriculum-review-v1.4.2-source.zip"
+          unavailable 'Old Windows ZIP' "$public/releases/download/local-v0.1/special-school-curriculum-review-local-v0.1-windows-x64.zip"
+          unavailable 'Old v1.4.2 release API' "$api_public/releases/tags/v1.4.2"
+          unavailable 'Old Local v0.1 release API' "$api_public/releases/tags/local-v0.1"
+          unavailable 'Old tagged v1.4.2 source ZIP' "https://codeload.github.com/$repo/zip/refs/tags/v1.4.2"
+          unavailable 'Old tagged Local v0.1 source ZIP' "https://codeload.github.com/$repo/zip/refs/tags/local-v0.1"
+          unavailable 'Old extension staging branch' "$raw/release-staging-v1.4.2/.release-staging/extension.part-0"
+          unavailable 'Old Windows staging branch' "$raw/release-staging-local-v0.1/.release-staging/windows.part-0"
+          echo "Previously published extension staging object by commit: HTTP $(anon_status "$raw/$old_extension_stage/.release-staging/extension.part-0")"
+          echo "Previously published Windows staging object by commit: HTTP $(anon_status "$raw/$old_windows_stage/.release-staging/windows.part-0")"
+          echo "Current extension ZIP: HTTP $(anon_status "$public/releases/download/v1.4.3/special-school-curriculum-review-v1.4.3-extension.zip")"
+          echo "Current Windows ZIP: HTTP $(anon_status "$public/releases/download/local-v0.1.1/special-school-curriculum-review-local-v0.1.1-windows-x64.zip")"
