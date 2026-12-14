@@ -2,12 +2,28 @@
 
 **給香港特殊學校教師使用的教材自檢工具。** 在 Chrome 或 Edge 選取 Word／PDF 教材及參考文件，按頁準備 Gemini 審核，覆核建議後輸出附有 Word 批註或 PDF 註解的副本。這是由 MingPig 維護的獨立專案。
 
-## 安裝和試用
+## 選擇下載版本
 
-1. 從本專案的 **Releases** 下載 `special-school-curriculum-review-v1.4.2-extension.zip` 並解壓。
+| 版本 | 適合誰使用 | 下載 |
+| --- | --- | --- |
+| **Chrome／Edge 擴充功能版 v1.4.2**（正式版） | 可在瀏覽器載入擴充功能，並希望使用 Gemini 側欄和右鍵交回回覆的教師 | [擴充功能發布頁](https://github.com/mingpig-edu/special-school-curriculum-review/releases/tag/v1.4.2) · [擴充功能 ZIP](https://github.com/mingpig-edu/special-school-curriculum-review/releases/download/v1.4.2/special-school-curriculum-review-v1.4.2-extension.zip) |
+| **Windows x64 便攜版 Local v0.1**（預發行） | 使用 Windows 10／11 x64，想解壓後直接開啟，並可在 Gemini 網頁手動複製貼上的教師 | [Windows 版發布頁](https://github.com/mingpig-edu/special-school-curriculum-review/releases/tag/local-v0.1) · [Windows 便攜 ZIP](https://github.com/mingpig-edu/special-school-curriculum-review/releases/download/local-v0.1/special-school-curriculum-review-local-v0.1-windows-x64.zip) |
+
+### Chrome／Edge 擴充功能版
+
+1. 下載上表的擴充功能 ZIP，並解壓。
 2. 在 Chrome 開啟 `chrome://extensions`，或在 Edge 開啟 `edge://extensions`。啟用「開發人員模式」，按「載入未封裝的擴充功能」，選擇包含 `manifest.json` 的資料夾。受學校管理的電腦如禁用了這個選項，可向學校資訊科技組查詢。
-3. 按「體驗示範教材」載入 **光與影**。在「Gemini 自檢」建立一批，按「載入示範回覆」，再核對和合併。逐項保留、修改或刪除，確認定稿後下載。這個練習使用預製回覆，可在離線狀態完成。
-4. 從舊版搬移時，先在舊版「系統設定」下載完整備份，然後在新版的空白工作區還原。還原後先抽查工作和正式版本。新版與舊版若使用不同的安裝路徑或擴充功能識別碼，瀏覽器會分開儲存資料。
+
+### Windows x64 便攜版
+
+1. 下載上表的 Windows 便攜 ZIP，選擇「解壓縮全部」。
+2. 雙擊「特校課審通.exe」。工作台會在瀏覽器開啟，也可在 Chrome 或 Edge 輸入 `http://127.0.0.1:18742/`。使用完畢後關閉啟動視窗。
+3. 審核指令及回覆由教師在工作台和 Gemini 網頁之間手動複製貼上。圖文審核的頁圖須在 Gemini 親自附加及確認送出。
+
+### 示範及備份
+
+- 按「體驗示範教材」載入 **光與影**。在「Gemini 自檢」建立一批，按「載入示範回覆」，再核對和合併。逐項保留、修改或刪除，確認定稿後下載。這個練習使用預製回覆，可在離線狀態完成。
+- 由舊版或另一版本搬移時，在原工作區的「系統設定」下載完整備份，再到新版本的空白工作區還原。還原後先抽查工作和正式版本。
 
 「光與影」為本專案新製作的虛構教材。習作刻意保留少量校對和設計問題供練習。內附課文、兩份習作及示例審核指引。
 
