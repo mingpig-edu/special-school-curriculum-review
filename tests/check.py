@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import tempfile
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -56,15 +57,18 @@ with (
         if local_url:
             root = local_url
             outbound = []
+            local_paths = set()
 
             def local_requests(route):
-                if urlsplit(route.request.url).netloc == urlsplit(root).netloc:
+                resource = urlsplit(route.request.url)
+                if resource.netloc == urlsplit(root).netloc:
+                    local_paths.add(resource.path)
                     route.continue_()
                 else:
                     outbound.append(route.request.url)
                     route.abort()
 
-            ctx.route("http*", local_requests)
+            ctx.route(re.compile(r"^https?://"), local_requests)
             ctx.grant_permissions(["clipboard-read", "clipboard-write"], origin=root)
         else:
             sw = (
@@ -392,7 +396,9 @@ with (
         if local_url:
             page.wait_for_selector(".hero")
             assert not ctx.service_workers
+            assert "/" in local_paths and any(p.startswith("/assets/") for p in local_paths)
             assert not outbound, outbound
+            print(f"Network interception observed {len(local_paths)} distinct local paths and zero external HTTP URLs", flush=True)
             print("NORMAL BROWSER, OFFLINE, NO EXTENSION OR EXTERNAL REQUEST PASS", flush=True)
         else:
             page.set_viewport_size({"width": 375, "height": 750})

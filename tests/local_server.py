@@ -34,7 +34,7 @@ def stopped():
 
 
 @contextmanager
-def service(exe):
+def service(exe, *, abrupt=False):
     stopped()
     with Popen([exe, '-no-browser'], stdout=PIPE, stderr=PIPE, text=True) as server:
         try:
@@ -51,14 +51,15 @@ def service(exe):
             yield
         finally:
             if server.poll() is None:
-                server.send_signal(signal.SIGINT)
+                server.send_signal(signal.SIGKILL if abrupt else signal.SIGINT)
                 try:
                     log, err = server.communicate(timeout=5)
                 except TimeoutExpired:
                     server.kill()
                     server.communicate()
                     raise
-                assert server.returncode == 0, (log, err)
+                expected = -signal.SIGKILL if abrupt else 0
+                assert server.returncode == expected, (log, err)
             stopped()
 
 

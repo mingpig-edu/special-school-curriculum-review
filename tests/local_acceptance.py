@@ -108,7 +108,7 @@ def main(args):
             click('關閉')
             click('返回')
 
-        with service(args.launcher.resolve()):
+        with service(args.launcher.resolve(), abrupt=True):
             ctx, page = start_browser()
             try:
                 click('系統設定')
@@ -213,7 +213,7 @@ def main(args):
                 click('正式版本 (1)')
                 restarted = save(button('下載'), 'paired-restarted.docx')
                 assert digest(restarted) == digest(result)
-                print('PAIRED BACKUP RESTORE / BROWSER AND SERVICE RESTART PASS', flush=True)
+                print('PAIRED BACKUP RESTORE / BROWSER AND FORCED SERVICE RESTART PASS', flush=True)
             finally:
                 ctx.close()
         (dest / word.name).write_bytes(word.read_bytes())
