@@ -1,4 +1,4 @@
-# 特校課審通 Local v0.1 研發及重現
+# 特校課審通 Local v0.1.1 研發及重現
 
 使用同一套 React、TypeScript、Vite 核心，按建置目標提供擴充功能與便攜本機版。擴充功能使用 `npm run build` 產生 `extension/`。本機版使用 `npm run build:local` 產生 `local-dist/`，包含 PDF.js、Tesseract、繁中及英文模型、WebAssembly、Worker 及字型。保留現有 `curriculum-teacher-1` 備份格式。
 

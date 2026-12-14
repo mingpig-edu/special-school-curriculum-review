@@ -1,4 +1,5 @@
-特校課審通 Local v0.1｜Windows x64 測試版
+特校課審通 Local v0.1.1｜Windows x64 測試版
+作者 MingPig · MIT 授權，完整條款見 LICENSE 或工作台的「系統設定」。
 
 啟動
 1. 使用 Windows 的「解壓縮全部」將 ZIP 完整解壓到你可存取的資料夾。讓 app 資料夾保留在「特校課審通.exe」旁邊。

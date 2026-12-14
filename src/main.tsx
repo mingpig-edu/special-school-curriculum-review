@@ -1,6 +1,7 @@
 import { allKeys, scopeNotes } from "./scope";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { createRoot } from "react-dom/client";
+import mitLicense from "../LICENSE?raw";
 import {
   LayoutDashboard,
   FolderOpen,
@@ -42,6 +43,7 @@ import {
   restore,
   caseById,
 } from "./store";
+const copyright = mitLicense.match(/^Copyright \(c\) (.+)$/m)?.[1];
 const nav = ["工作總覽", "審核記錄", "科組資料庫", "審核統計", "系統設定"];
 const icons = [LayoutDashboard, FolderOpen, LibraryBig, ChartColumn, Settings];
 const cards = [ClipboardList, ScanText, Clock3, CircleCheck];
@@ -395,9 +397,13 @@ function SettingsPage({ home, refresh }: any) {
       <h1>設定及備份</h1>
       <p>
         {portable
-          ? "特校課審通 Local v0.1　｜　此瀏覽器設定檔專用"
-          : "特校課審通 · 教師自檢版 1.4.2　｜　此瀏覽器設定檔專用"}
+          ? "特校課審通 Local v0.1.1　｜　此瀏覽器設定檔專用"
+          : "特校課審通 · 教師自檢版 1.4.3　｜　此瀏覽器設定檔專用"}
       </p>
+      <details className="licenseNotice">
+        <summary>© {copyright} · MIT 授權（查看全文）</summary>
+        <pre>{mitLicense}</pre>
+      </details>
       <ReviewPreferences config={home.config} refresh={refresh} busy={busy} />
       <div className="panel settings">
         <h2>
@@ -587,7 +593,7 @@ function App() {
           <img src="/logo.svg" />
           <div>
             特校課審通
-            <small>{portable ? "Local v0.1" : "Gemini 教師自檢版"}</small>
+            <small>{portable ? "Local v0.1.1" : "Gemini 教師自檢版"}</small>
           </div>
         </div>
         <nav>{[0, 1, 2, 3].map(button)}</nav>

@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "version": "1.4.2",
+  "version": "1.4.3",
   "name": "特校課審通",
   "description": "在瀏覽器整理教材、準備 Gemini 審核、核對回覆，確認後輸出 Word 批註及 PDF 註解。",
   "minimum_chrome_version": "120",

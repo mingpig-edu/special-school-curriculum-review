@@ -157,7 +157,7 @@ func run(noBrowser bool) error {
 	result := make(chan error, 1)
 	go func() { result <- server.Serve(listener) }()
 
-	fmt.Println("特校課審通 Local v0.1")
+	fmt.Println("特校課審通 Local v0.1.1")
 	fmt.Println("工作台：" + origin + "/")
 	fmt.Println("使用期間請保留這個視窗。完成後關閉此視窗，或按 Ctrl+C 停止。")
 	if !noBrowser {

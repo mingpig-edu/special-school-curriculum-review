@@ -125,6 +125,17 @@ with (
             if p.is_file()
         }
         click("系統設定")
+        license_panel = page.locator(".licenseNotice")
+        label = license_panel.locator("summary")
+        assert label.inner_text() == "© 2026 MingPig · MIT 授權（查看全文）"
+        terms = license_panel.locator("pre")
+        assert not terms.is_visible()
+        label.click()
+        assert terms.is_visible()
+        assert terms.text_content() == (rootp / "LICENSE").read_text(encoding="utf-8")
+        label.click()
+        assert not terms.is_visible()
+        print("ATTRIBUTION AND BUNDLED MIT LICENSE PASS", flush=True)
         namefield = page.get_by_label("附註者名稱")
         assert namefield.input_value() == "教師自檢"
         fields = page.locator(".subjectInputs input")

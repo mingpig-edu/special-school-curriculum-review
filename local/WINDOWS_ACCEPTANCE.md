@@ -1,6 +1,6 @@
 # Windows 實機與 Gemini 驗收
 
-版本為 Local v0.1 Windows x64 測試版。用全新普通使用者帳戶在擬使用的 Windows 10 及 Windows 11 電腦各覆驗一次，記錄 Windows、瀏覽器版本、帳戶權限及所測 ZIP 的 SHA-256。只用「光與影」或固定驗證包內的合成教材。保留每項實測結果與可重現步驟。
+版本為 Local v0.1.1 Windows x64 測試版。用全新普通使用者帳戶在擬使用的 Windows 10 及 Windows 11 電腦各覆驗一次，記錄 Windows、瀏覽器版本、帳戶權限及所測 ZIP 的 SHA-256。只用「光與影」或固定驗證包內的合成教材。保留每項實測結果與可重現步驟。
 
 1. 核對外部 SHA-256，完整解壓，雙擊「特校課審通.exe」。確認 Windows 普通權限可執行、預設 Edge 或 Chrome 開啟 `http://127.0.0.1:18742/`，且可讀取中文檔名。可用 PowerShell `Get-FileHash -Algorithm SHA256 -LiteralPath <ZIP路徑>` 核對，日常操作毋須命令列。若受到 Windows 或校方政策封鎖，原樣記錄。
 2. 在獲准的離線環境冷啟動，完成示範教材、OCR、圖文頁圖下載、測試回覆匯入、覆核及 Word／PDF 輸出。用 Word 和 PDF 閱讀器打開輸出，核對原生批註、作者及原稿。

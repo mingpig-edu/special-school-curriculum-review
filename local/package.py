@@ -12,7 +12,7 @@ import tempfile
 import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
-STEM = 'special-school-curriculum-review-local-v0.1-windows-x64'
+STEM = 'special-school-curriculum-review-local-v0.1.1-windows-x64'
 APP_EXE = '特校課審通.exe'
 REMOTE_BASELINE = '9bed14f821e1e8be874727d21be1a912f390f61cd7bc8e49a4efdc5fa320a361'
 
@@ -54,7 +54,7 @@ def main():
     subprocess.run([npm, 'run', 'build:local'], cwd=ROOT, check=True)
 
     with tempfile.TemporaryDirectory(dir=dist) as scratch:
-        stage = Path(scratch) / '特校課審通 Local v0.1'
+        stage = Path(scratch) / '特校課審通 Local v0.1.1'
         stage.mkdir()
         shutil.copytree(ROOT / 'local-dist', stage / 'app')
         shutil.copy2(goroot / 'LICENSE', stage / 'app' / 'notices' / 'Go.txt')
@@ -71,7 +71,7 @@ def main():
             check=True,
         )
         manifest = {
-            'version': 'Local v0.1',
+            'version': 'Local v0.1.1',
             'status': 'test build / Windows acceptance pending',
             'target': 'windows/amd64',
             'origin': 'http://127.0.0.1:18742',

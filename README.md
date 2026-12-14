@@ -4,7 +4,7 @@
 
 ## 安裝和試用
 
-1. 從本專案的 **Releases** 下載 `special-school-curriculum-review-v1.4.2-extension.zip` 並解壓。
+1. 從本專案的 **Releases** 下載 `special-school-curriculum-review-v1.4.3-extension.zip` 並解壓。
 2. 在 Chrome 開啟 `chrome://extensions`，或在 Edge 開啟 `edge://extensions`。啟用「開發人員模式」，按「載入未封裝的擴充功能」，選擇包含 `manifest.json` 的資料夾。受學校管理的電腦如禁用了這個選項，可向學校資訊科技組查詢。
 3. 按「體驗示範教材」載入 **光與影**。在「Gemini 自檢」建立一批，按「載入示範回覆」，再核對和合併。逐項保留、修改或刪除，確認定稿後下載。這個練習使用預製回覆，可在離線狀態完成。
 4. 從舊版搬移時，先在舊版「系統設定」下載完整備份，然後在新版的空白工作區還原。還原後先抽查工作和正式版本。新版與舊版若使用不同的安裝路徑或擴充功能識別碼，瀏覽器會分開儲存資料。
@@ -41,7 +41,7 @@ npm run build
 
 ## Windows 本機便攜測試版
 
-本機便攜測試版的工作台、啟動器及重現步驟見 [Local v0.1 研發說明](local/README.md)。
+本機便攜測試版的工作台、啟動器及重現步驟見 [Local v0.1.1 研發說明](local/README.md)。
 
 ## 回報問題和授權
 
